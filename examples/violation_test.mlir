@@ -30,9 +30,9 @@ module {
 
   // Workload with strict noise resilience constraint: noise_tolerance = 0.01
   func.func @test_noise_violation(%arg0: !prk_exp.analog_tensor<64x64xf32>) -> !prk_exp.analog_tensor<64x64xf32> {
-    %res = prk_exp.workload noise_tolerance = 0.01 : f64, latency_bounds = 100.0 : f64 {
+    %res = prk_exp.workload noise_tolerance = 0.01, latency_bounds = 100.0 {
       // Mapping to @noisy_analog_cim fails constraint verifier:
-      // expected-error @+1 {{Physical Feasibility Violation: Target device '@noisy_analog_cim' noise floor (0.05) exceeds workload noise_tolerance (0.01)}}
+      // expected-error @+1 {{Physical Feasibility Violation: Target device '@noisy_analog_cim' noise floor (5.000000e-02) exceeds workload noise_tolerance (1.000000e-02).}}
       %out = prk_exp.map @noisy_analog_cim inputs(%arg0 : !prk_exp.analog_tensor<64x64xf32>) -> (!prk_exp.analog_tensor<64x64xf32>) {
       ^bb0(%x: !prk_exp.analog_tensor<64x64xf32>):
         prk_exp.yield %x : !prk_exp.analog_tensor<64x64xf32>
@@ -44,9 +44,9 @@ module {
 
   // Workload with strict latency constraint: latency_bounds = 10.0 ns
   func.func @test_latency_violation(%arg0: !prk_exp.analog_tensor<32x32xf32>) -> !prk_exp.analog_tensor<32x32xf32> {
-    %res = prk_exp.workload noise_tolerance = 0.1 : f64, latency_bounds = 10.0 : f64 {
+    %res = prk_exp.workload noise_tolerance = 0.1, latency_bounds = 10.0 {
       // Mapping to @slow_optical_switch fails constraint verifier:
-      // expected-error @+1 {{Physical Feasibility Violation: Target device '@slow_optical_switch' latency (50 ns) exceeds workload latency_bounds (10 ns)}}
+      // expected-error @+1 {{Physical Feasibility Violation: Target device '@slow_optical_switch' latency (5.000000e+01 ns) exceeds workload latency_bounds (1.000000e+01 ns).}}
       %out = prk_exp.map @slow_optical_switch inputs(%arg0 : !prk_exp.analog_tensor<32x32xf32>) -> (!prk_exp.analog_tensor<32x32xf32>) {
       ^bb0(%x: !prk_exp.analog_tensor<32x32xf32>):
         prk_exp.yield %x : !prk_exp.analog_tensor<32x32xf32>

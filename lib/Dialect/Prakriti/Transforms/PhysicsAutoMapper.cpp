@@ -2,6 +2,7 @@
 #include "Prakriti/Dialect/Prakriti/IR/PrakritiOps.h"
 #include "Prakriti/Dialect/Prakriti/IR/PrakritiTypes.h"
 #include "Prakriti/Dialect/Prakriti/Transforms/Passes.h"
+#include "mlir/Dialect/Func/IR/FuncOps.h"
 #include "mlir/IR/Builders.h"
 #include "mlir/IR/BuiltinOps.h"
 #include "mlir/IR/SymbolTable.h"
@@ -40,9 +41,15 @@ struct PhysicsAutoMapperPass
       PhysicalDeviceProfile profile;
       profile.deviceOp = deviceOp;
       profile.name = deviceOp.getSymName();
-      profile.latencyNs = deviceOp.getLatencyPerOpNs().value_or(0.0);
-      profile.noiseFloor = deviceOp.getNoiseFloor().value_or(0.0);
-      profile.energyFj = deviceOp.getEnergyPerMacFj().value_or(0.0);
+      profile.latencyNs = deviceOp.getLatencyPerOpNs().has_value()
+                              ? deviceOp.getLatencyPerOpNs()->convertToDouble()
+                              : 0.0;
+      profile.noiseFloor = deviceOp.getNoiseFloor().has_value()
+                               ? deviceOp.getNoiseFloor()->convertToDouble()
+                               : 0.0;
+      profile.energyFj = deviceOp.getEnergyPerMacFj().has_value()
+                             ? deviceOp.getEnergyPerMacFj()->convertToDouble()
+                             : 0.0;
       deviceCatalog.push_back(profile);
     });
 
@@ -71,8 +78,8 @@ struct PhysicsAutoMapperPass
         continue;
       }
 
-      double noiseTolerance = workloadOp.getNoiseTolerance();
-      double latencyBounds = workloadOp.getLatencyBounds();
+      double noiseTolerance = workloadOp.getNoiseTolerance().convertToDouble();
+      double latencyBounds = workloadOp.getLatencyBounds().convertToDouble();
 
       // Filter devices and compute objective score
       const PhysicalDeviceProfile *optimalDevice = nullptr;
@@ -120,7 +127,7 @@ struct PhysicsAutoMapperPass
         for (Type inputType : computeOp.getInputs().getTypes())
           block->addArgument(inputType, computeOp.getLoc());
         builder.setInsertionPointToEnd(block);
-        builder.create<YieldOp>(computeOp.getLoc(), block->getArguments());
+        builder.create<YieldOp>(computeOp.getLoc(), ValueRange(block->getArguments()));
       }
 
       computeOp.replaceAllUsesWith(mapOp.getResults());

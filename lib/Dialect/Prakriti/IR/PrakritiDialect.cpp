@@ -17,5 +17,8 @@ void PrakritiDialect::initialize() {
 #define GET_OP_LIST
 #include "Prakriti/Dialect/Prakriti/IR/PrakritiOps.cpp.inc"
       >();
-  registerTypes();
+  addTypes<
+#define GET_TYPEDEF_LIST
+#include "Prakriti/Dialect/Prakriti/IR/PrakritiTypes.cpp.inc"
+      >();
 }

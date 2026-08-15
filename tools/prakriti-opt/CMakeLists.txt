@@ -7,13 +7,18 @@ add_llvm_executable(prakriti-opt
 
 llvm_update_compile_flags(prakriti-opt)
 
+if(MINGW)
+  target_link_options(prakriti-opt PRIVATE "-Wl,--allow-multiple-definition")
+endif()
+
 target_link_libraries(prakriti-opt
   PRIVATE
   MLIRPrakritiDialect
   MLIRPrakritiTransforms
-  MLIRArithDialect
   MLIRFuncDialect
+  MLIRArithDialect
   MLIRTensorDialect
+  MLIRMlirOptMain
   MLIROptLib
   MLIRIR
   MLIRSupport

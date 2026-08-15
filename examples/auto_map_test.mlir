@@ -45,9 +45,9 @@ module {
   // CHECK: prk_exp.workload
   // CHECK: prk_exp.map @analog_pcm_cim
   func.func @schedule_noise_tolerant_workload(%arg0: tensor<64x64xf32>, %arg1: tensor<64x64xf32>) -> tensor<64x64xf32> {
-    %res = prk_exp.workload noise_tolerance = 0.05 : f64, latency_bounds = 50.0 : f64 {
+    %res = prk_exp.workload noise_tolerance = 0.05, latency_bounds = 50.0 {
       // Unmapped generic compute payload:
-      %out = prk_exp.compute "matmul" (%arg0, %arg1) : (tensor<64x64xf32>, tensor<64x64xf32>) -> (tensor<64x64xf32>) {
+      %out = prk_exp.compute "matmul" (%arg0, %arg1 : tensor<64x64xf32>, tensor<64x64xf32>) -> (tensor<64x64xf32>) {
       ^bb0(%a: tensor<64x64xf32>, %b: tensor<64x64xf32>):
         %c = arith.mulf %a, %b : tensor<64x64xf32>
         prk_exp.yield %c : tensor<64x64xf32>
@@ -68,9 +68,9 @@ module {
   // CHECK: prk_exp.workload
   // CHECK: prk_exp.map @photonic_accelerator
   func.func @schedule_moderate_precision_workload(%arg0: tensor<64x64xf32>, %arg1: tensor<64x64xf32>) -> tensor<64x64xf32> {
-    %res = prk_exp.workload noise_tolerance = 0.01 : f64, latency_bounds = 50.0 : f64 {
+    %res = prk_exp.workload noise_tolerance = 0.01, latency_bounds = 50.0 {
       // Unmapped generic compute payload:
-      %out = prk_exp.compute "matmul" (%arg0, %arg1) : (tensor<64x64xf32>, tensor<64x64xf32>) -> (tensor<64x64xf32>) {
+      %out = prk_exp.compute "matmul" (%arg0, %arg1 : tensor<64x64xf32>, tensor<64x64xf32>) -> (tensor<64x64xf32>) {
       ^bb0(%a: tensor<64x64xf32>, %b: tensor<64x64xf32>):
         %c = arith.mulf %a, %b : tensor<64x64xf32>
         prk_exp.yield %c : tensor<64x64xf32>
@@ -91,9 +91,9 @@ module {
   // CHECK: prk_exp.workload
   // CHECK: prk_exp.map @digital_asic_baseline
   func.func @schedule_high_precision_workload(%arg0: tensor<64x64xf32>, %arg1: tensor<64x64xf32>) -> tensor<64x64xf32> {
-    %res = prk_exp.workload noise_tolerance = 0.0005 : f64, latency_bounds = 50.0 : f64 {
+    %res = prk_exp.workload noise_tolerance = 0.0005, latency_bounds = 50.0 {
       // Unmapped generic compute payload:
-      %out = prk_exp.compute "matmul" (%arg0, %arg1) : (tensor<64x64xf32>, tensor<64x64xf32>) -> (tensor<64x64xf32>) {
+      %out = prk_exp.compute "matmul" (%arg0, %arg1 : tensor<64x64xf32>, tensor<64x64xf32>) -> (tensor<64x64xf32>) {
       ^bb0(%a: tensor<64x64xf32>, %b: tensor<64x64xf32>):
         %c = arith.mulf %a, %b : tensor<64x64xf32>
         prk_exp.yield %c : tensor<64x64xf32>

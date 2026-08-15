@@ -23,7 +23,7 @@ module {
 
   // 3. Workload with physical resilience and latency constraints
   func.func @heterogeneous_physics_pipeline(%digital_in: tensor<64x64xf32>) -> tensor<64x64xf32> {
-    %out = prk_exp.workload noise_tolerance = 0.05 : f64, latency_bounds = 120.0 : f64 {
+    %out = prk_exp.workload noise_tolerance = 0.05, latency_bounds = 120.0 {
       // Step A: Cross digital -> analog domain (DAC + noise introduction)
       %analog_tensor = prk_exp.to_analog %digital_in {
         dac_resolution_bits = 8 : i32,
@@ -42,14 +42,14 @@ module {
         wavelength_nm = 1550.0 : f64,
         insertion_loss_db = 1.2 : f64,
         modulation_energy_fj_per_bit = 35.0 : f64
-      } : (!prk_exp.analog_tensor<64x64xf32>) -> !prk_exp.optical_tensor<64x64xf32, 1550.0>
+      } : (!prk_exp.analog_tensor<64x64xf32>) -> !prk_exp.optical_tensor<64x64xf32, 1550>
 
       // Step D: Digitize final result (ADC conversion + quantization)
       %digital_out = prk_exp.to_digital %optical_beam {
         adc_resolution_bits = 8 : i32,
         sampling_rate_ghz = 5.0 : f64,
         conversion_energy_pj = 1.6 : f64
-      } : (!prk_exp.optical_tensor<64x64xf32, 1550.0>) -> tensor<64x64xf32>
+      } : (!prk_exp.optical_tensor<64x64xf32, 1550>) -> tensor<64x64xf32>
 
       prk_exp.yield %digital_out : tensor<64x64xf32>
     } : tensor<64x64xf32>

@@ -152,6 +152,21 @@ Parse and optimize a multi-domain pipeline with first-class DAC/ADC/EO boundary 
 
 ---
 
+## 🔬 Implementation Status & Research Roadmap
+
+For full verification logs and build reproducibility details, see the [Build & Execution Audit Report](docs/build-audit.md).
+
+| Component | Status | Details |
+| :--- | :--- | :--- |
+| **`prk_exp` Dialect & Physical Types** | **Implemented (Verified)** | First-class physical types (`!prk_exp.analog_tensor`, `!prk_exp.optical_tensor`) and boundary conversion operations. |
+| **`PhysicsAutoMapperPass`** | **Implemented (Verified)** | Dynamic heuristic cost-function minimization ($T_{\text{latency}} + \alpha E_{\text{energy}}$) and hardware catalog filtering. |
+| **`PhysicsConstraintVerifierPass`** | **Implemented (Verified)** | Static assertion pass ensuring mapped workloads comply with target device noise floors and latency bounds. |
+| **Domain Boundary Cost Penalties** | *Modeled / Illustrative* | Attributes parsed on conversion ops; active conversion penalty scheduling in development. |
+| **Hardware Microcode Lowering** | *Future Research* | Lowering `MapOp` execution regions to physical silicon driver intrinsics and micro-operations. |
+| **Stochastic Hardware Noise Simulation** | *Future Research* | Monte Carlo / numerical error injection passes during compiler optimization. |
+
+---
+
 ## 📜 Foundational Manifesto
 
 For the full theoretical formulation, mathematical proofs, and architectural philosophy, read the [Foundational Technical Whitepaper](docs/manifesto.md).

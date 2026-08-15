@@ -33,6 +33,9 @@ def Prakriti_YieldOp : Prakriti_Op<"yield", [
   }];
 
   let arguments = (ins Variadic<AnyType>:$results);
+  let builders = [
+    OpBuilder<(ins), [{ /* empty */ }]>
+  ];
   let assemblyFormat = "($results^ `:` type($results))? attr-dict";
 }
 
@@ -41,7 +44,6 @@ def Prakriti_YieldOp : Prakriti_Op<"yield", [
 //===----------------------------------------------------------------------===//
 
 def Prakriti_ComputeOp : Prakriti_Op<"compute", [
-    AttrSizedOperandSegments,
     SingleBlockImplicitTerminator<"::mlir::prakriti::YieldOp">
 ]> {
   let summary = "Represents an unmapped computational workload payload";
@@ -72,9 +74,9 @@ def Prakriti_ComputeOp : Prakriti_Op<"compute", [
 
   let assemblyFormat = [{
     $workload_type
-    (`(` $inputs^ `)` `:` `(` type($inputs) `)`)?
+    (`(` $inputs^ `:` type($inputs) `)`)?
     (`->` `(` type($outputs)^ `)`)?
-    ($body)?
+    $body
     attr-dict
   }];
 }
@@ -84,7 +86,6 @@ def Prakriti_ComputeOp : Prakriti_Op<"compute", [
 //===----------------------------------------------------------------------===//
 
 def Prakriti_WorkloadOp : Prakriti_Op<"workload", [
-    IsolatedFromAbove,
     SingleBlockImplicitTerminator<"::mlir::prakriti::YieldOp">
 ]> {
   let summary = "Region-holding operation representing a subgraph of computation with physical requirements";
@@ -95,7 +96,7 @@ def Prakriti_WorkloadOp : Prakriti_Op<"workload", [
 
     Example:
     ```mlir
-    %res = prk_exp.workload noise_tolerance = 0.02 : f64, latency_bounds = 150.0 : f64 {
+    %res = prk_exp.workload noise_tolerance = 0.02, latency_bounds = 150.0 {
       %0 = arith.constant dense<1.0> : tensor<64x64xf32>
       prk_exp.yield %0 : tensor<64x64xf32>
     } : tensor<64x64xf32>
@@ -113,8 +114,8 @@ def Prakriti_WorkloadOp : Prakriti_Op<"workload", [
   let regions = (region SizedRegion<1>:$body);
 
   let assemblyFormat = [{
-    (`noise_tolerance` `=` $noise_tolerance^)?
-    (`latency_bounds` `=` $latency_bounds^)?
+    `noise_tolerance` `=` $noise_tolerance `,`
+    `latency_bounds` `=` $latency_bounds
     (`energy_budget` `=` $energy_budget_uj^)?
     (`id` `=` $workload_id^)?
     attr-dict-with-keyword
@@ -172,7 +173,6 @@ def Prakriti_DeviceOp : Prakriti_Op<"device", [
 //===----------------------------------------------------------------------===//
 
 def Prakriti_MapOp : Prakriti_Op<"map", [
-    AttrSizedOperandSegments,
     DeclareOpInterfaceMethods<SymbolUserOpInterface>,
     SingleBlockImplicitTerminator<"::mlir::prakriti::YieldOp">
 ]> {
@@ -202,9 +202,9 @@ def Prakriti_MapOp : Prakriti_Op<"map", [
 
   let assemblyFormat = [{
     $device
-    (`inputs` `(` $inputs `\)` `:` `(` type($inputs) `\)`)?
+    (`inputs` `(` $inputs^ `:` type($inputs) `)`)?
     (`->` `(` type($outputs)^ `)`)?
-    ($body)?
+    $body
     attr-dict
   }];
 }

@@ -25,7 +25,7 @@ def Prakriti_Dialect : Dialect {
   let cppNamespace = "::mlir::prakriti";
 
   let useDefaultTypePrinterParser = 1;
-  let useDefaultAttributePrinterParser = 1;
+  let useDefaultAttributePrinterParser = 0;
   let hasConstantMaterializer = 0;
 }
 

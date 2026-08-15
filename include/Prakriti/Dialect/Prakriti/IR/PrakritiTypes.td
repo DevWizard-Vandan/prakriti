@@ -38,7 +38,7 @@ def Prakriti_AnalogTensorType : Prakriti_Type<"AnalogTensor", "analog_tensor"> {
   );
 
   let assemblyFormat = [{
-    `<` custom<DimensionList>($shape) $elementType (`,` $noiseProfile^)? `>`
+    `<` custom<PrakritiDimensionList>($shape) $elementType (`,` $noiseProfile^)? `>`
   }];
 }
 
@@ -55,18 +55,18 @@ def Prakriti_OpticalTensorType : Prakriti_Type<"OpticalTensor", "optical_tensor"
 
     Syntax:
     ```
-    !prk_exp.optical_tensor<32x32xf32, 1550.000000>
+    !prk_exp.optical_tensor<32x32xf32, 1550>
     ```
   }];
 
   let parameters = (ins
     ArrayRefParameter<"int64_t">:$shape,
     "Type":$elementType,
-    "double":$wavelengthNm
+    "int64_t":$wavelengthNm
   );
 
   let assemblyFormat = [{
-    `<` custom<DimensionList>($shape) $elementType `,` $wavelengthNm `>`
+    `<` custom<PrakritiDimensionList>($shape) $elementType `,` $wavelengthNm `>`
   }];
 }
 

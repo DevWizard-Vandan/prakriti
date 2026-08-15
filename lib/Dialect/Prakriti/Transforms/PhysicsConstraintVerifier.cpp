@@ -2,6 +2,7 @@
 #include "Prakriti/Dialect/Prakriti/IR/PrakritiOps.h"
 #include "Prakriti/Dialect/Prakriti/IR/PrakritiTypes.h"
 #include "Prakriti/Dialect/Prakriti/Transforms/Passes.h"
+#include "mlir/Dialect/Func/IR/FuncOps.h"
 #include "mlir/IR/BuiltinOps.h"
 #include "mlir/IR/SymbolTable.h"
 #include "mlir/Pass/Pass.h"
@@ -36,8 +37,8 @@ struct PhysicsConstraintVerifierPass
         return;
       }
 
-      double noiseTolerance = workloadOp.getNoiseTolerance();
-      double latencyBounds = workloadOp.getLatencyBounds();
+      double noiseTolerance = workloadOp.getNoiseTolerance().convertToDouble();
+      double latencyBounds = workloadOp.getLatencyBounds().convertToDouble();
 
       // 2. Resolve the target physical device symbol
       auto deviceOp = symbolTable.lookupNearestSymbolFrom<DeviceOp>(
@@ -54,7 +55,7 @@ struct PhysicsConstraintVerifierPass
 
       // 3. Verify Latency Constraint: Device Latency vs Workload Latency Bounds
       if (deviceOp.getLatencyPerOpNs().has_value()) {
-        double deviceLatency = deviceOp.getLatencyPerOpNs().value();
+        double deviceLatency = deviceOp.getLatencyPerOpNs()->convertToDouble();
         if (deviceLatency > latencyBounds) {
           mapOp.emitOpError()
               << "Physical Feasibility Violation: Target device '@"
@@ -67,7 +68,7 @@ struct PhysicsConstraintVerifierPass
 
       // 4. Verify Noise / Error Tolerance Constraint
       if (deviceOp.getNoiseFloor().has_value()) {
-        double deviceNoise = deviceOp.getNoiseFloor().value();
+        double deviceNoise = deviceOp.getNoiseFloor()->convertToDouble();
         if (deviceNoise > noiseTolerance) {
           mapOp.emitOpError()
               << "Physical Feasibility Violation: Target device '@"
